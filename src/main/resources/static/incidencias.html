@@ -18,6 +18,7 @@
     <p class="text-body-secondary mb-4">Equipos devueltos con detalles o daños. Resuelve cada incidencia: atendida, mantenimiento, reparado o baja.</p>
     <div id="mensaje" class="alert" role="status" aria-live="polite" hidden></div>
 
+    <!-- Filtros y tabla de incidencias (lógica en js/incidencias.js) -->
     <form id="filtros" class="barra-filtros d-flex flex-wrap align-items-end gap-3 mb-3">
         <div>
             <label for="estadoIncidencia" class="form-label small mb-1">Mostrar</label>
@@ -60,6 +61,7 @@
     <div id="paginador" class="pie-tabla"></div>
     <p id="vacio" class="py-4 text-center text-body-secondary" hidden>No hay incidencias para este filtro.</p>
 
+    <!-- Modal para resolver una incidencia abierta (ATENDIDA, MANTENIMIENTO, REPARADO o BAJA) -->
     <dialog id="modalResolver" class="modal-dialogo" aria-labelledby="tituloResolver">
         <form id="formResolver">
             <h2 id="tituloResolver" class="h4 mb-3">Resolver incidencia</h2>

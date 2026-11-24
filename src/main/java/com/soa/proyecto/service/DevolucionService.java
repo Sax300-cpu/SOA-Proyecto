@@ -45,7 +45,7 @@ public class DevolucionService {
         return entregar(id, observacion, null);
     }
 
-    // La observación de entrega es opcional: cómo sale el equipo (ej. "Con un rayón en la tapa").
+    // Entrega física (APROBADO -> ENTREGADO): registra fechaEntrega, calcula fechaLimite y guarda observación opcional.
     // El plazo de devolución (en horas) es el enviado, o el fijado al aprobar, o el predeterminado de la configuración.
     @Transactional
     public Prestamo entregar(Long id, String observacion, Integer plazoHoras) {
@@ -170,6 +170,7 @@ public class DevolucionService {
                 || prestamos.existsByEquipoIdAndIdNotAndEnMantenimientoTrue(equipoId, prestamoExcluidoId);
     }
 
+    // Límite de observaciones de entrega y devolución (300 caracteres): ajustar aquí si cambia la columna preObservacion.
     private String limpiarObservacion(String observacion) {
         String texto = observacion == null ? null : observacion.strip();
         if (texto != null && texto.length() > 300) {

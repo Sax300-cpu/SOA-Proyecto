@@ -38,6 +38,7 @@ async function escribir(ruta, metodo, datos) {
     });
 }
 
+// Modal de registro/edición y sugerencia automática del prefijo (3 letras).
 // Abre el modal para registrar (equipo = null) o para editar un equipo existente.
 function abrirModalEquipo(equipo = null) {
     editando = equipo ? equipo.id : null;
@@ -89,6 +90,7 @@ async function accion(tarea) {
     }
 }
 
+// Carga del catálogo (activos, disponibles o desactivados) y dibujo de la tabla.
 // Solo el ADMIN puede ver la lista de equipos desactivados para volver a activarlos.
 function viendoDesactivados() {
     return administrador && elemento('verDesactivados').checked;
@@ -218,6 +220,7 @@ function dibujarEquipos(pagina) {
 
 const paginadorEquipos = crearPaginador(elemento('paginador'), dibujarEquipos);
 
+// Eventos: búsqueda, desactivación, solicitud de préstamo y alta/edición.
 elemento('busqueda').addEventListener('submit', evento => {
     evento.preventDefault();
     busqueda = normalizar(elemento('textoBusqueda').value.trim());

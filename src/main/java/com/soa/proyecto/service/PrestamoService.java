@@ -33,6 +33,7 @@ public class PrestamoService {
     private final UsuarioRepository usuarioRepository;
     private final EquipoRepository equipoRepository;
 
+    // Límites configurables: limite-activos y dias-plazo vienen de application.properties; el máximo está en PLAZO_MAXIMO_HORAS.
     @Value("${prestamos.limite-activos:3}")
     private int limiteActivos = 3;
 
@@ -50,6 +51,7 @@ public class PrestamoService {
         return horas;
     }
 
+    // Reglas al solicitar (SOLICITADO): impide cuentas bloqueadas, equipos no disponibles, duplicados y exceso del límite activo.
     @Transactional
     public Prestamo crearSolicitud(String username, Long equipoId) {
         if (equipoId == null || equipoId <= 0) {

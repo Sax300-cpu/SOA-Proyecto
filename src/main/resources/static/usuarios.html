@@ -18,6 +18,7 @@
     <p class="text-body-secondary mb-4">Bloquea a quien no devuelve a tiempo: no podrá iniciar sesión ni solicitar equipos hasta que lo desbloquees. Sus préstamos actuales se conservan.</p>
     <div id="mensaje" class="alert" role="status" aria-live="polite" hidden></div>
 
+    <!-- Filtros, botón Nuevo usuario y tabla (lógica en js/usuarios.js) -->
     <form id="filtros" class="barra-filtros d-flex flex-wrap align-items-end gap-3 mb-3">
         <div class="flex-grow-1 campo-busqueda">
             <label for="textoBusqueda" class="form-label small mb-1">Buscar</label>
@@ -59,6 +60,7 @@
     <div id="paginador" class="pie-tabla"></div>
     <p id="vacio" class="py-4 text-center text-body-secondary" hidden>No hay usuarios para este filtro.</p>
 
+    <!-- Modal para crear un usuario nuevo (POST /api/usuarios) -->
     <dialog id="modalNuevo" class="modal-dialogo" aria-labelledby="tituloNuevo">
         <form id="formNuevo" novalidate>
             <h2 id="tituloNuevo" class="h4 mb-3">Nuevo usuario</h2>
@@ -97,6 +99,7 @@
         </form>
     </dialog>
 
+    <!-- Modal de confirmación para bloquear una cuenta de USUARIO -->
     <dialog id="modalBloquear" class="modal-dialogo" aria-labelledby="tituloBloquear">
         <form id="formBloquear">
             <h2 id="tituloBloquear" class="h4">Bloquear usuario</h2>

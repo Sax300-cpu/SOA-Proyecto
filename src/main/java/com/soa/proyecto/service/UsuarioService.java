@@ -45,7 +45,7 @@ public class UsuarioService {
         return UsuarioResumen.de(crear(nombre, username, password, rolElegido));
     }
 
-    // Crea una cuenta con las reglas del registro público (también las usa /api/auth/registro).
+    // Reglas compartidas de alta de usuarios (admin y /api/auth/registro): cambiar aquí longitudes de nombre, usuario y contraseña.
     // La contraseña se guarda cifrada con BCrypt.
     public Usuario crear(String nombreTexto, String usernameTexto, String password, Rol rol) {
         if (nombreTexto == null || nombreTexto.isBlank() || usernameTexto == null || usernameTexto.isBlank()

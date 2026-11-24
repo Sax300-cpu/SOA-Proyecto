@@ -35,6 +35,7 @@
 </main>
 
 <script src="/js/encabezado.js"></script>
+<!-- Lógica de solicitudes pendientes (GET /api/prestamos/pendientes y PUT aprobar/rechazar con plazo) -->
 <script>
     const tablaPendientes = document.getElementById("tablaPendientes");
     const fechaCorta = valor => valor ? new Date(valor).toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" }) : "—";

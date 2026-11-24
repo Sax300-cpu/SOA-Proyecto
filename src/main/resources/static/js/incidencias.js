@@ -33,6 +33,7 @@
         return etiqueta;
     }
 
+    // Clasificación, tabla y filtros de incidencias (abiertas, en mantenimiento, atendidas).
     // Abierta, en mantenimiento o atendida, según los datos del préstamo.
     function estadoIncidencia(p) {
         if (p.incidenciaAtendida === true) return 'ATENDIDAS';
@@ -105,6 +106,7 @@
         }
     }
 
+    // Modal de resolución de incidencia (ATENDIDA, MANTENIMIENTO, REPARADO, BAJA).
     function abrir(p) {
         seleccion = p;
         porId('detalleResolver').textContent = `Préstamo #${p.id} · Equipo ${nombreEquipo(p.equipoId)} devuelto como «${TEXTO_CONDICION[p.condicionDevolucion]}»: «${p.observacion}».`

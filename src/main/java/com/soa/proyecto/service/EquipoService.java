@@ -70,6 +70,7 @@ public class EquipoService {
         return repository.save(equipo);
     }
 
+    // Baja lógica: conserva el historial y evita desactivar equipos con préstamo aprobado sin entregar.
     @Transactional
     public Equipo desactivar(Long id) {
         Equipo equipo = repository.findEquipoById(id).orElseThrow(() -> noEncontrado());
@@ -99,6 +100,7 @@ public class EquipoService {
         return repository.save(equipo);
     }
 
+    // Validaciones de nombre (máx. 50) y descripción (máx. 200): ajustar aquí si cambian los límites del catálogo.
     private void aplicarDatos(Equipo equipo, EquipoRequest datos) {
         if (datos == null || datos.nombre() == null || datos.nombre().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre es obligatorio");

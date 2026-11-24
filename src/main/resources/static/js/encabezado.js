@@ -1,5 +1,8 @@
 'use strict';
 
+// Utilidades compartidas en todas las páginas: sesión, badges de estado, paginación, diálogo de plazo y barra superior.
+
+// Sesión HTTP y badges de estado.
 // Envuelve fetch() para incluir la cookie de sesión y redirigir al login si devuelve 401.
 async function fetchConSesion(ruta, opciones = {}) {
     const respuesta = await fetch(ruta, { credentials: 'same-origin', ...opciones });
@@ -111,6 +114,7 @@ function avisoIncidencias(prestamos, nombreEquipo) {
     return aviso;
 }
 
+// Paginación de tablas (cambiar porPagina = 10 aquí afecta todas las tablas).
 // Pagina una lista en memoria: dibuja `porPagina` filas por página y una botonera debajo de la tabla.
 // `dibujarPagina(filas)` recibe solo las filas de la página actual. `mostrar(items, reiniciar)` vuelve a la página 1
 // salvo que reiniciar sea false (útil al recargar tras una acción para quedarse donde estaba).
@@ -191,6 +195,7 @@ function crearPaginador(contenedor, dibujarPagina, porPagina = 10) {
     };
 }
 
+// Catálogo de nombres (equipos/usuarios), formato de plazos y envío JSON con CSRF.
 // Carga los equipos y devuelve un Map id -> equipo. Con incluirDesactivados (solo ADMIN) también los inactivos,
 // para que el historial siga mostrando su nombre.
 async function cargarCatalogo(incluirDesactivados = false) {
@@ -282,6 +287,7 @@ function textoLimite(prestamo) {
     return '—';
 }
 
+// Diálogo de plazo al aprobar (atajos de horas/días y tope de 720 h).
 let ultimoPlazoAprobado = 72;
 
 // Diálogo para que el administrador fije el plazo de devolución al aprobar un préstamo.
@@ -376,6 +382,7 @@ function opcionesResolucion(prestamo) {
     return ['ATENDIDA', 'MANTENIMIENTO', 'BAJA'];
 }
 
+// Barra de navegación superior (agregar o quitar enlaces del menú por data-rol aquí).
 // Dibuja la barra compartida, verifica /api/auth/me, filtra enlaces por rol y conecta el logout.
 async function iniciarEncabezado() {
     const encabezado = document.getElementById('encabezado');

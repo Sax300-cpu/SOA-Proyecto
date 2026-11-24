@@ -30,6 +30,7 @@
         return etiqueta;
     }
 
+    // Tabla de usuarios y conteo de préstamos activos/vencidos.
     function dibujarFilas(pagina) {
         porId('registros').replaceChildren();
         for (const usuario of pagina) {
@@ -97,6 +98,7 @@
         }
     }
 
+    // Bloquear y desbloquear cuentas.
     function abrirBloqueo(usuario) {
         usuarioABloquear = usuario;
         porId('textoBloquear').textContent = `¿Bloquear a ${usuario.nombre} (${usuario.username})?`;
@@ -119,7 +121,7 @@
         }
     }
 
-    // ---- Nuevo usuario ----
+    // Nuevo usuario (modal de alta por el administrador).
     porId('abrirNuevo').addEventListener('click', () => {
         porId('formNuevo').reset();
         porId('nuevaPassword').type = 'password';

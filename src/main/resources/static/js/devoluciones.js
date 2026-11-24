@@ -49,6 +49,7 @@
         return boton;
     }
 
+    // Tabla de historial y botones de acción por estado (entregar, anular, devolver, incidencia).
     // Dibuja solo las filas de la página actual (el paginador reparte la lista de 10 en 10).
     function dibujarFilas(pagina) {
         porId('registros').replaceChildren();
@@ -90,6 +91,7 @@
             || porId('hasta').value || porId('soloVencidos').checked);
     }
 
+    // Filtros locales (texto, fechas y solo vencidos).
     // Filtra en el navegador los préstamos ya cargados: texto (equipo, código o usuario), fechas y vencidos.
     function filtrar(registros) {
         const texto = normalizarTexto(porId('textoBusqueda').value.trim());
@@ -177,6 +179,7 @@
         porId('plazoUnidad').value = enDias ? '24' : '1';
     }
 
+    // Modal único de operaciones (entrega, devolución, anulación e incidencia).
     // Prepara el diálogo según la operación: entregar, devolver, anular o resolver una incidencia.
     function abrir(prestamo, accion) {
         seleccion = { id: prestamo.id, accion };

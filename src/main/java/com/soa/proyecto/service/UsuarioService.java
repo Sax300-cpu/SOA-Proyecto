@@ -21,6 +21,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UsuarioService {
 
+    private static final int MAX_NOMBRE = 50;
+    private static final int MAX_USERNAME = 30;
+    private static final int MIN_PASSWORD = 8;
+    private static final int MAX_PASSWORD_BYTES_UTF8 = 72;
+
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
 
@@ -34,38 +39,15 @@ public class UsuarioService {
 
     // Alta hecha por el administrador: el rol es USUARIO si no se indica.
     public UsuarioResumen crearPorAdmin(String nombre, String username, String password, String rol) {
-        Rol rolElegido = Rol.USUARIO;
-        if (rol != null && !rol.isBlank()) {
-            try {
-                rolElegido = Rol.valueOf(rol.strip().toUpperCase());
-            } catch (IllegalArgumentException error) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El rol debe ser USUARIO o ADMIN.");
-            }
-        }
-        return UsuarioResumen.de(crear(nombre, username, password, rolElegido));
+        return UsuarioResumen.de(crear(nombre, username, password, interpretarRol(rol)));
     }
 
     // Reglas compartidas de alta de usuarios (admin y /api/auth/registro): cambiar aquí longitudes de nombre, usuario y contraseña.
     // La contraseña se guarda cifrada con BCrypt.
     public Usuario crear(String nombreTexto, String usernameTexto, String password, Rol rol) {
-        if (nombreTexto == null || nombreTexto.isBlank() || usernameTexto == null || usernameTexto.isBlank()
-                || password == null || password.isBlank()) {
-            throw datosInvalidos("Todos los campos son obligatorios.");
-        }
+        validarDatosUsuario(nombreTexto, usernameTexto, password);
         String nombre = nombreTexto.strip();
         String username = usernameTexto.strip();
-        if (nombre.length() > 50) {
-            throw datosInvalidos("El nombre no puede superar los 50 caracteres.");
-        }
-        if (username.length() > 30 || username.contains(" ")) {
-            throw datosInvalidos("El usuario no debe tener espacios y admite hasta 30 caracteres.");
-        }
-        if (password.length() < 8) {
-            throw datosInvalidos("La contraseña debe tener al menos 8 caracteres.");
-        }
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw datosInvalidos("La contraseña no puede superar 72 bytes en UTF-8.");
-        }
         if (repository.existsByUsername(username)) {
             throw usuarioDuplicado();
         }
@@ -84,6 +66,39 @@ public class UsuarioService {
                 throw usuarioDuplicado();
             }
             throw error;
+        }
+    }
+
+    private Rol interpretarRol(String rol) {
+        if (rol == null || rol.isBlank()) {
+            return Rol.USUARIO;
+        }
+        try {
+            return Rol.valueOf(rol.strip().toUpperCase());
+        } catch (IllegalArgumentException error) {
+            throw datosInvalidos("El rol debe ser USUARIO o ADMIN.");
+        }
+    }
+
+    private void validarDatosUsuario(String nombreTexto, String usernameTexto, String password) {
+        if (nombreTexto == null || nombreTexto.isBlank()
+                || usernameTexto == null || usernameTexto.isBlank()
+                || password == null || password.isBlank()) {
+            throw datosInvalidos("Todos los campos son obligatorios.");
+        }
+        String nombre = nombreTexto.strip();
+        String username = usernameTexto.strip();
+        if (nombre.length() > MAX_NOMBRE) {
+            throw datosInvalidos("El nombre no puede superar los 50 caracteres.");
+        }
+        if (username.length() > MAX_USERNAME || username.contains(" ")) {
+            throw datosInvalidos("El usuario no debe tener espacios y admite hasta 30 caracteres.");
+        }
+        if (password.length() < MIN_PASSWORD) {
+            throw datosInvalidos("La contraseña debe tener al menos 8 caracteres.");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES_UTF8) {
+            throw datosInvalidos("La contraseña no puede superar 72 bytes en UTF-8.");
         }
     }
 

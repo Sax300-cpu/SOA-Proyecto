@@ -10,6 +10,7 @@
 
     const mostrarMensaje = (texto, tipo = 'info') => mostrarAlerta(porId('mensaje'), texto, tipo);
 
+    // Conteo de préstamos activos/vencidos por usuario y validación de alta.
     function contarPrestamosPorUsuario(prestamos) {
         const conteo = new Map();
         for (const p of prestamos) {
@@ -96,6 +97,7 @@
         }
     }
 
+    // Bloquear y desbloquear cuentas de USUARIO.
     function abrirBloqueo(usuario) {
         usuarioABloquear = usuario;
         porId('textoBloquear').textContent = `¿Bloquear a ${usuario.nombre} (${usuario.username})?`;

@@ -22,6 +22,7 @@
         mostrarMensaje('Cuenta creada correctamente. Ya puedes iniciar sesión.', 'success');
     }
 
+    // Pide el token CSRF y envía credenciales a Spring Security (POST /api/auth/login).
     async function iniciarSesion(evento) {
         evento.preventDefault();
         const username = porId('username').value.trim();

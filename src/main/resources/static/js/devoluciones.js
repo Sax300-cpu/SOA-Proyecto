@@ -20,6 +20,7 @@
         return boton;
     }
 
+    // Botones de acción en la tabla según el estado del préstamo (solo ADMIN).
     function crearAcciones(prestamo) {
         if (prestamo.estado === 'APROBADO') {
             const grupo = document.createElement('div');
@@ -113,6 +114,7 @@
         if (aviso) contenedor.append(aviso);
     }
 
+    // Carga el historial desde la API y actualiza nombres de equipos/usuarios y alertas.
     async function cargar(aviso = '', reiniciar = true) {
         const boton = porId('filtros').querySelector('button[type="submit"]');
         boton.disabled = true;
@@ -162,6 +164,7 @@
         incidencia: 'Resolver incidencia'
     };
 
+    // Modal único de operaciones (entrega, devolución, anulación e incidencia).
     function configurarModalPorAccion(prestamo, accion) {
         const equipo = nombreEquipo(prestamo.equipoId);
         if (accion === 'entregar') {
@@ -211,6 +214,7 @@
         porId('operacion').showModal();
     }
 
+    // Arma ruta y cuerpo JSON según la operación elegida; devuelve { error } si falta un dato.
     function construirPeticion() {
         const { id, accion } = seleccion;
         const observacion = porId('observacion').value;

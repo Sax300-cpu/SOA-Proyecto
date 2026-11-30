@@ -8,6 +8,7 @@
 
     const mostrarMensaje = (texto, tipo = 'danger') => mostrarAlerta(porId('mensaje'), texto, tipo);
 
+    // Aprueba (pidiendo plazo) o rechaza una solicitud pendiente.
     async function cambiarEstado(prestamo, accion) {
         if (ocupado) return;
         const id = prestamo.id;

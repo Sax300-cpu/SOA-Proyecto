@@ -4,6 +4,7 @@
 (() => {
     let nombreEquipo = id => `#${id}`;
 
+    // Carga las solicitudes del usuario y muestra alertas de incidencias abiertas.
     async function cargarHistorial() {
         try {
             const prestamos = await obtenerJson('/api/prestamos/mios');

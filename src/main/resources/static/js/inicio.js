@@ -26,6 +26,7 @@
         return columna;
     }
 
+    // Aprueba (pidiendo plazo) o rechaza una solicitud directo desde el panel.
     async function resolverSolicitud(prestamo, accion) {
         if (ocupado) return;
         const id = prestamo.id;
@@ -73,6 +74,7 @@
         alerta.hidden = false;
     }
 
+    // Carga el resumen, vencidos y top 5 pendientes del administrador.
     async function cargarAdmin() {
         const [equipos, pendientes, entregados, aprobados, devueltos] = await Promise.all([
             obtenerJson('/api/equipos?disponibles=false'),
@@ -145,6 +147,7 @@
         }
     }
 
+    // Carga el resumen, incidencias y 5 préstamos recientes del usuario.
     async function cargarUsuario() {
         const [equipos, mios] = await Promise.all([
             obtenerJson('/api/equipos?disponibles=true'),

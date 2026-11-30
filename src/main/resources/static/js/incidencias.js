@@ -22,6 +22,7 @@
         return crearInsignia('text-bg-danger', 'Abierta');
     }
 
+    // Tabla y filtros de incidencias (abiertas, en mantenimiento, atendidas).
     function dibujarFilas(pagina) {
         const registros = porId('registros');
         registros.replaceChildren();
@@ -85,6 +86,7 @@
         }
     }
 
+    // Modal de resolución de incidencia (ATENDIDA, MANTENIMIENTO, REPARADO, BAJA).
     function abrir(p) {
         seleccion = p;
         porId('detalleResolver').textContent = `Préstamo #${p.id} · Equipo ${nombreEquipo(p.equipoId)} devuelto como «${TEXTO_CONDICION[p.condicionDevolucion]}»: «${p.observacion}».`

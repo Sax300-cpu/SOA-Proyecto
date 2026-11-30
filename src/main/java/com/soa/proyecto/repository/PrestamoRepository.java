@@ -20,9 +20,10 @@ public interface PrestamoRepository extends JpaRepository<Prestamo, Long> {
     List<Prestamo> findByUsuarioId(Long usuarioId);
 
     List<Prestamo> findByEstado(EstadoPrestamo estado);
-
+    //¿Este equipo tiene algún préstamo en este estado exacto?
+    // se usa para evitar desactivar un equipo si tiene préstamos aprobados pendientes a entrega
     boolean existsByEquipoIdAndEstado(Long equipoId, EstadoPrestamo estado);
-
+    //¿Este usuario ya tiene un préstamo de este mismo equipo en alguno de estos estados?
     boolean existsByUsuarioIdAndEquipoIdAndEstadoIn(
             Long usuarioId, Long equipoId, Collection<EstadoPrestamo> estados);
 

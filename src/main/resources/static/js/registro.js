@@ -36,6 +36,7 @@
         return null;
     }
 
+    // Valida el formulario, pide CSRF y crea la cuenta USUARIO (POST /api/auth/registro).
     async function registrarUsuario(evento) {
         evento.preventDefault();
         const datosFormulario = {

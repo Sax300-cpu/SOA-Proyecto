@@ -21,6 +21,7 @@
         return letras.length >= 3 ? letras.slice(0, 3) : '';
     }
 
+    // Modales de equipo (alta/edición), baja lógica y solicitud de préstamo.
     function abrirModalEquipo(equipo = null) {
         editando = equipo ? equipo.id : null;
         porId('formEquipo').reset();
@@ -80,6 +81,7 @@
         return administrador && porId('verDesactivados').checked;
     }
 
+    // Carga el catálogo (activos, disponibles o desactivados) y el estado de incidencias.
     async function cargar(reiniciar = true) {
         const desactivados = viendoDesactivados();
         porId('disponibles').disabled = desactivados;
@@ -173,6 +175,7 @@
         celdaAcciones.append(solicitar);
     }
 
+    // Dibuja la página actual de la tabla (10 filas por página).
     function dibujarEquipos(pagina) {
         const tabla = porId('equipos');
         tabla.replaceChildren();

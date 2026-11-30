@@ -41,6 +41,7 @@ public class SecurityConfig {
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                 )
+                // Permisos por ruta y rol: si agregas un endpoint nuevo, declara aquí quién puede acceder.
                 .authorizeHttpRequests(auth -> auth
                         // Recursos públicos: interfaz estática y endpoints de autenticación.
                         .requestMatchers("/", "/**/*.html", "/favicon.ico",
@@ -59,6 +60,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/prestamos/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
+                // Inicio de sesión: aquí se configuran la ruta de login y los mensajes de error al autenticar.
                 .formLogin(form -> form
                         .loginProcessingUrl("/api/auth/login")
                         .successHandler((request, response, auth) -> {
@@ -97,6 +99,7 @@ public class SecurityConfig {
                             objectMapper.writeValue(response.getWriter(), Map.of("mensaje", "Sesión cerrada"));
                         })
                 )
+                // Respuestas JSON cuando no hay sesión activa (401) o falta rol/token CSRF (403).
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, exception) -> {
                             response.setStatus(401);

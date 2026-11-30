@@ -29,6 +29,8 @@ public class DevolucionService {
     private final UsuarioRepository usuarios;
     private final EntityManager entityManager;
 
+    private static final int MAX_OBSERVACION = 300;
+    private static final int HORAS_POR_DIA = 24;
     private static final List<EstadoPrestamo> ESTADOS_EN_USO = List.of(
             EstadoPrestamo.APROBADO, EstadoPrestamo.ENTREGADO);
 
@@ -45,7 +47,7 @@ public class DevolucionService {
         return entregar(id, observacion, null);
     }
 
-    // La observación de entrega es opcional: cómo sale el equipo (ej. "Con un rayón en la tapa").
+    // Entrega física (APROBADO -> ENTREGADO): registra fechaEntrega, calcula fechaLimite y guarda observación opcional.
     // El plazo de devolución (en horas) es el enviado, o el fijado al aprobar, o el predeterminado de la configuración.
     @Transactional
     public Prestamo entregar(Long id, String observacion, Integer plazoHoras) {
@@ -63,8 +65,7 @@ public class DevolucionService {
         equipo.setDisponible(false);
         prestamo.setEstado(EstadoPrestamo.ENTREGADO);
         prestamo.setFechaEntrega(ahora);
-        int horas = plazoHoras != null ? plazoHoras
-                : prestamo.getPlazoHoras() != null ? prestamo.getPlazoHoras() : diasPlazo * 24;
+        int horas = resolverPlazoHoras(plazoHoras, prestamo);
         prestamo.setPlazoHoras(horas);
         prestamo.setFechaLimite(ahora.plusHours(horas));
         prestamo.setObservacionEntrega(texto);
@@ -109,18 +110,13 @@ public class DevolucionService {
     @Transactional
     public Prestamo atenderIncidencia(Long id, String accionTexto) {
         Prestamo prestamo = buscarParaActualizar(id);
-        CondicionEquipo condicion = prestamo.getCondicionDevolucion();
-        boolean abierta = prestamo.getEstado() == EstadoPrestamo.DEVUELTO
-                && condicion != null && condicion != CondicionEquipo.BUEN_ESTADO
-                && !Boolean.TRUE.equals(prestamo.getIncidenciaAtendida());
-        if (!abierta) {
+        if (!tieneIncidenciaAbierta(prestamo)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El préstamo no tiene una incidencia abierta");
         }
+        CondicionEquipo condicion = prestamo.getCondicionDevolucion();
         boolean enMantenimiento = Boolean.TRUE.equals(prestamo.getEnMantenimiento());
         String accion = accionTexto == null ? "" : accionTexto.strip().toUpperCase();
-        List<String> permitidas = enMantenimiento ? List.of("REPARADO", "BAJA")
-                : condicion == CondicionEquipo.DANADO ? List.of("REPARADO", "MANTENIMIENTO", "BAJA")
-                : List.of("ATENDIDA", "MANTENIMIENTO", "BAJA");
+        List<String> permitidas = accionesPermitidas(condicion, enMantenimiento);
         if (!permitidas.contains(accion)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La acción debe ser una de: " + String.join(", ", permitidas));
@@ -137,29 +133,60 @@ public class DevolucionService {
                 equipos.save(equipo);
             }
             case "BAJA" -> {
-                if (prestamos.existsByEquipoIdAndIdNotAndEstadoIn(equipo.getId(), prestamo.getId(), ESTADOS_EN_USO)) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "No se puede dar de baja un equipo con un préstamo aprobado o entregado");
-                }
+                exigirSinPrestamoEnUso(equipo.getId(), prestamo.getId(),
+                        "No se puede dar de baja un equipo con un préstamo aprobado o entregado");
                 equipo.setActivo(false);
                 equipo.setDisponible(false);
                 equipos.save(equipo);
             }
-            default -> {
-                // MANTENIMIENTO: el equipo sale del catálogo y la incidencia sigue abierta.
-                if (prestamos.existsByEquipoIdAndIdNotAndEstadoIn(equipo.getId(), prestamo.getId(), ESTADOS_EN_USO)) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "No se puede enviar a mantenimiento un equipo con un préstamo aprobado o entregado");
-                }
+            case "MANTENIMIENTO" -> {
+                // El equipo sale del catálogo y la incidencia sigue abierta.
+                exigirSinPrestamoEnUso(equipo.getId(), prestamo.getId(),
+                        "No se puede enviar a mantenimiento un equipo con un préstamo aprobado o entregado");
                 equipo.setDisponible(false);
                 equipos.save(equipo);
                 prestamo.setEnMantenimiento(true);
                 return prestamos.save(prestamo);
             }
+            default -> throw new IllegalStateException("Acción de incidencia no contemplada: " + accion);
         }
         prestamo.setEnMantenimiento(false);
         prestamo.setIncidenciaAtendida(true);
         return prestamos.save(prestamo);
+    }
+
+    private int resolverPlazoHoras(Integer plazoEnviado, Prestamo prestamo) {
+        if (plazoEnviado != null) {
+            return plazoEnviado;
+        }
+        if (prestamo.getPlazoHoras() != null) {
+            return prestamo.getPlazoHoras();
+        }
+        return diasPlazo * HORAS_POR_DIA;
+    }
+
+    private boolean tieneIncidenciaAbierta(Prestamo prestamo) {
+        CondicionEquipo condicion = prestamo.getCondicionDevolucion();
+        return prestamo.getEstado() == EstadoPrestamo.DEVUELTO
+                && condicion != null
+                && condicion != CondicionEquipo.BUEN_ESTADO
+                && !Boolean.TRUE.equals(prestamo.getIncidenciaAtendida());
+    }
+
+    private List<String> accionesPermitidas(CondicionEquipo condicion, boolean enMantenimiento) {
+        if (enMantenimiento) {
+            return List.of("REPARADO", "BAJA");
+        }
+        if (condicion == CondicionEquipo.DANADO) {
+            return List.of("REPARADO", "MANTENIMIENTO", "BAJA");
+        }
+        return List.of("ATENDIDA", "MANTENIMIENTO", "BAJA");
+    }
+
+    private void exigirSinPrestamoEnUso(Long equipoId, Long prestamoExcluidoId, String mensaje) {
+        if (prestamos.existsByEquipoIdAndIdNotAndEstadoIn(equipoId, prestamoExcluidoId, ESTADOS_EN_USO)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, mensaje);
+        }
     }
 
     // Indica si otro préstamo del mismo equipo lo mantiene ocupado, dañado sin resolver o en mantenimiento.
@@ -170,9 +197,10 @@ public class DevolucionService {
                 || prestamos.existsByEquipoIdAndIdNotAndEnMantenimientoTrue(equipoId, prestamoExcluidoId);
     }
 
+    // Límite de observaciones de entrega y devolución (300 caracteres): ajustar aquí si cambia la columna preObservacion.
     private String limpiarObservacion(String observacion) {
         String texto = observacion == null ? null : observacion.strip();
-        if (texto != null && texto.length() > 300) {
+        if (texto != null && texto.length() > MAX_OBSERVACION) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La observación admite como máximo 300 caracteres");
         }

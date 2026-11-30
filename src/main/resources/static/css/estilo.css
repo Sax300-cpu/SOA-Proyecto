@@ -1,6 +1,7 @@
 /* Estilo compartido de la aplicación (sobre Bootstrap 5.3).
    Paleta: azul tinta + marfil cálido + dorado discreto. Tipografía: la predeterminada de Bootstrap. */
 
+/* Variables de color globales: cambiar aquí la paleta de barra, botones, bordes y fondo. */
 :root {
     --tinta: #12263f;
     --tinta-suave: #1d3a5f;
@@ -111,9 +112,6 @@ h1, h2, h3, .h1, .h2, .h3, .h4 {
     background: #eef1f6;
     border: 1px solid #dde3ec;
     margin-bottom: 1rem;
-}
-.icono-catalogo, .icono-pendientes, .icono-solicitudes, .icono-historial, .icono-incidencias {
-    background: #eef1f6;
 }
 
 /* Botones */

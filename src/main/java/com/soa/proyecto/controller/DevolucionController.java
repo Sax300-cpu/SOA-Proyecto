@@ -22,6 +22,7 @@ public class DevolucionController {
 
     private final DevolucionService servicio;
 
+    // Entrega física del equipo (solo ADMIN): PUT /api/prestamos/{id}/entregar.
     @PutMapping("/api/prestamos/{id}/entregar")
     public Prestamo entregar(@PathVariable Long id,
                              @RequestBody(required = false) EntregaPeticion peticion,
@@ -32,6 +33,7 @@ public class DevolucionController {
                 peticion == null ? null : peticion.plazoHoras());
     }
 
+    // Recepción y estado del equipo devuelto (solo ADMIN): PUT /api/prestamos/{id}/devolver.
     @PutMapping("/api/prestamos/{id}/devolver")
     public Prestamo devolver(@PathVariable Long id,
                              @RequestBody(required = false) DevolucionPeticion peticion,

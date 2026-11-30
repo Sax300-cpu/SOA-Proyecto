@@ -23,6 +23,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PrestamoService {
 
+    private static final int HORAS_POR_DIA = 24;
+    private static final int MAX_MOTIVO = 300;
+    private static final String MOTIVO_ANULACION_DEFECTO = "Anulado por el administrador";
+
     private static final List<EstadoPrestamo> ESTADOS_ACTIVOS = List.of(
             EstadoPrestamo.SOLICITADO, EstadoPrestamo.APROBADO, EstadoPrestamo.ENTREGADO);
 
@@ -33,6 +37,7 @@ public class PrestamoService {
     private final UsuarioRepository usuarioRepository;
     private final EquipoRepository equipoRepository;
 
+    // Límites configurables: limite-activos y dias-plazo vienen de application.properties; el máximo está en PLAZO_MAXIMO_HORAS.
     @Value("${prestamos.limite-activos:3}")
     private int limiteActivos = 3;
 
@@ -50,6 +55,7 @@ public class PrestamoService {
         return horas;
     }
 
+    // Reglas al solicitar (SOLICITADO): impide cuentas bloqueadas, equipos no disponibles, duplicados y exceso del límite activo.
     @Transactional
     public Prestamo crearSolicitud(String username, Long equipoId) {
         if (equipoId == null || equipoId <= 0) {
@@ -108,7 +114,7 @@ public class PrestamoService {
     // Si no se indica se usa el predeterminado de la configuración.
     @Transactional
     public Prestamo aprobar(Long id, Integer plazoHoras) {
-        int horas = plazoHoras == null ? diasPlazo * 24 : validarPlazoHoras(plazoHoras);
+        int horas = plazoHoras == null ? diasPlazo * HORAS_POR_DIA : validarPlazoHoras(plazoHoras);
         Prestamo prestamo = buscarSolicitudPendiente(id);
 
         Equipo equipo = equipoRepository.findEquipoById(prestamo.getEquipoId())
@@ -138,10 +144,7 @@ public class PrestamoService {
     // con el motivo y el equipo reservado vuelve al catálogo.
     @Transactional
     public Prestamo anular(Long id, String motivo) {
-        String texto = motivo == null ? null : motivo.strip();
-        if (texto != null && texto.length() > 300) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El motivo admite como máximo 300 caracteres");
-        }
+        String motivoFinal = limpiarMotivo(motivo);
         Prestamo prestamo = prestamoRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Solicitud no encontrada"));
         if (prestamo.getEstado() != EstadoPrestamo.APROBADO) {
@@ -150,18 +153,28 @@ public class PrestamoService {
         }
         Equipo equipo = equipoRepository.findEquipoById(prestamo.getEquipoId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipo no encontrado"));
-        boolean bloqueadoPorOtro = prestamoRepository.existsByEquipoIdAndIdNotAndEstadoIn(
-                equipo.getId(), prestamo.getId(), ESTADOS_EN_USO)
-                || prestamoRepository.existsByEquipoIdAndIdNotAndCondicionDevolucionAndIncidenciaAtendida(
-                        equipo.getId(), prestamo.getId(), CondicionEquipo.DANADO, false)
-                || prestamoRepository.existsByEquipoIdAndIdNotAndEnMantenimientoTrue(
-                        equipo.getId(), prestamo.getId());
-        equipo.setDisponible(Boolean.TRUE.equals(equipo.getActivo()) && !bloqueadoPorOtro);
+        equipo.setDisponible(Boolean.TRUE.equals(equipo.getActivo())
+                && !tieneBloqueoEnOtroPrestamo(equipo.getId(), prestamo.getId()));
         equipoRepository.save(equipo);
 
         prestamo.setEstado(EstadoPrestamo.RECHAZADO);
-        prestamo.setObservacion(texto == null || texto.isEmpty() ? "Anulado por el administrador" : texto);
+        prestamo.setObservacion(motivoFinal);
         return prestamoRepository.save(prestamo);
+    }
+
+    private String limpiarMotivo(String motivo) {
+        String texto = motivo == null ? null : motivo.strip();
+        if (texto != null && texto.length() > MAX_MOTIVO) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El motivo admite como máximo 300 caracteres");
+        }
+        return texto == null || texto.isEmpty() ? MOTIVO_ANULACION_DEFECTO : texto;
+    }
+
+    private boolean tieneBloqueoEnOtroPrestamo(Long equipoId, Long prestamoExcluidoId) {
+        return prestamoRepository.existsByEquipoIdAndIdNotAndEstadoIn(equipoId, prestamoExcluidoId, ESTADOS_EN_USO)
+                || prestamoRepository.existsByEquipoIdAndIdNotAndCondicionDevolucionAndIncidenciaAtendida(
+                        equipoId, prestamoExcluidoId, CondicionEquipo.DANADO, false)
+                || prestamoRepository.existsByEquipoIdAndIdNotAndEnMantenimientoTrue(equipoId, prestamoExcluidoId);
     }
 
     private Prestamo buscarSolicitudPendiente(Long id) {

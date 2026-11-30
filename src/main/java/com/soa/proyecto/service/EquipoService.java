@@ -20,6 +20,12 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class EquipoService {
+    private static final int MAX_NOMBRE = 50;
+    private static final int MAX_DESCRIPCION = 200;
+    private static final String PREFIJO_RESPALDO = "EQP";
+    private static final List<EstadoPrestamo> ESTADOS_EN_USO = List.of(
+            EstadoPrestamo.APROBADO, EstadoPrestamo.ENTREGADO);
+
     private final EquipoRepository repository;
     private final PrestamoRepository prestamos;
 
@@ -41,7 +47,7 @@ public class EquipoService {
 
     @Transactional(readOnly = true)
     public Equipo detalle(Long id) {
-        return exigirActivo(repository.findById(id).orElseThrow(() -> noEncontrado()));
+        return exigirActivo(repository.findById(id).orElseThrow(this::noEncontrado));
     }
 
     @Transactional
@@ -62,7 +68,7 @@ public class EquipoService {
 
     @Transactional
     public Equipo editar(Long id, EquipoRequest datos) {
-        Equipo equipo = exigirActivo(repository.findEquipoById(id).orElseThrow(() -> noEncontrado()));
+        Equipo equipo = exigirActivo(repository.findEquipoById(id).orElseThrow(this::noEncontrado));
         aplicarDatos(equipo, datos);
         if (equipo.getCodigo() == null || equipo.getCodigo().isBlank()) {
             equipo.setCodigo(generarCodigo(equipo.getId()));
@@ -70,9 +76,10 @@ public class EquipoService {
         return repository.save(equipo);
     }
 
+    // Baja lógica: conserva el historial y evita desactivar equipos con préstamo aprobado sin entregar.
     @Transactional
     public Equipo desactivar(Long id) {
-        Equipo equipo = repository.findEquipoById(id).orElseThrow(() -> noEncontrado());
+        Equipo equipo = repository.findEquipoById(id).orElseThrow(this::noEncontrado);
         if (Boolean.TRUE.equals(equipo.getActivo()) && prestamos.existsByEquipoIdAndEstado(id, EstadoPrestamo.APROBADO)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "No se puede desactivar un equipo con un préstamo aprobado pendiente de entrega");
@@ -85,27 +92,31 @@ public class EquipoService {
     // Queda disponible salvo que esté reservado/en manos de un usuario, tenga un daño sin resolver o esté en mantenimiento.
     @Transactional
     public Equipo activar(Long id) {
-        Equipo equipo = repository.findEquipoById(id).orElseThrow(() -> noEncontrado());
+        Equipo equipo = repository.findEquipoById(id).orElseThrow(this::noEncontrado);
         if (Boolean.TRUE.equals(equipo.getActivo())) {
             return equipo;
         }
-        boolean enUso = prestamos.existsByEquipoIdAndEstadoIn(id,
-                List.of(EstadoPrestamo.APROBADO, EstadoPrestamo.ENTREGADO));
-        boolean danoSinResolver = prestamos.existsByEquipoIdAndCondicionDevolucionAndIncidenciaAtendida(
-                id, CondicionEquipo.DANADO, false);
-        boolean enMantenimiento = prestamos.existsByEquipoIdAndEnMantenimientoTrue(id);
         equipo.setActivo(true);
-        equipo.setDisponible(!enUso && !danoSinResolver && !enMantenimiento);
+        equipo.setDisponible(!tieneBloqueoActivo(id));
         return repository.save(equipo);
     }
 
+    private boolean tieneBloqueoActivo(Long equipoId) {
+        boolean enUso = prestamos.existsByEquipoIdAndEstadoIn(equipoId, ESTADOS_EN_USO);
+        boolean danoSinResolver = prestamos.existsByEquipoIdAndCondicionDevolucionAndIncidenciaAtendida(
+                equipoId, CondicionEquipo.DANADO, false);
+        boolean enMantenimiento = prestamos.existsByEquipoIdAndEnMantenimientoTrue(equipoId);
+        return enUso || danoSinResolver || enMantenimiento;
+    }
+
+    // Validaciones de nombre (máx. 50) y descripción (máx. 200): ajustar aquí si cambian los límites del catálogo.
     private void aplicarDatos(Equipo equipo, EquipoRequest datos) {
         if (datos == null || datos.nombre() == null || datos.nombre().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre es obligatorio");
         }
         String nombre = datos.nombre().strip();
         String descripcion = datos.descripcion() == null ? null : datos.descripcion().strip();
-        if (nombre.length() > 50 || (descripcion != null && descripcion.length() > 200)) {
+        if (nombre.length() > MAX_NOMBRE || (descripcion != null && descripcion.length() > MAX_DESCRIPCION)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El nombre admite hasta 50 caracteres y la descripción hasta 200");
         }
@@ -131,7 +142,7 @@ public class EquipoService {
         String letras = Normalizer.normalize(nombre == null ? "" : nombre, Normalizer.Form.NFD)
                 .replaceAll("[^A-Za-z]", "")
                 .toUpperCase();
-        return letras.length() >= 3 ? letras.substring(0, 3) : "EQP";
+        return letras.length() >= 3 ? letras.substring(0, 3) : PREFIJO_RESPALDO;
     }
 
     // Siguiente código del prefijo: si ya existe CAB-009, devuelve CAB-010 (los desactivados también cuentan).

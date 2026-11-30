@@ -1,5 +1,5 @@
 package com.soa.proyecto.dto;
 
-// "accion" es ATENDIDA (con detalles), REPARADO o BAJA (equipo dañado).
+// "accion" es ATENDIDA, MANTENIMIENTO, REPARADO o BAJA según la condición y el estado.
 public record IncidenciaPeticion(String accion) {
 }

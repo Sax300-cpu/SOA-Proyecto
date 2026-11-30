@@ -17,6 +17,7 @@
     <div id="mensaje" class="alert" role="status" aria-live="polite" hidden></div>
     <div id="alertaIncidencias"></div>
     <p id="notaDevolucion" class="alert alert-light border small mb-3" hidden><i class="bi bi-info-circle me-1"></i>Para devolver un equipo, entrégalo físicamente al administrador para que registre la devolución.</p>
+    <!-- Filtros (estado, texto, fechas, vencidos) y tabla principal de préstamos (lógica en js/devoluciones.js) -->
     <section id="contenido" hidden aria-label="Historial de préstamos">
         <form id="filtros" class="barra-filtros d-flex flex-wrap align-items-end gap-3 mb-3">
             <div>
@@ -76,6 +77,7 @@
         <div id="paginador" class="pie-tabla"></div>
         <p id="vacio" class="py-4 text-center text-body-secondary" hidden>No hay préstamos para el estado seleccionado.</p>
     </section>
+    <!-- Modal único del ADMIN: muestra distintos campos según sea entregar, devolver, anular o resolver incidencia -->
     <dialog id="operacion" class="modal-dialogo" aria-labelledby="operacion-titulo">
         <form id="operacion-form" novalidate>
             <h2 id="operacion-titulo" class="h4"></h2>
@@ -123,6 +125,7 @@
         </form>
     </dialog>
 </main>
+<script src="/js/comun.js"></script>
 <script src="/js/encabezado.js"></script>
 <script src="/js/devoluciones.js"></script>
 </body>

@@ -38,84 +38,8 @@
     <div id="paginador" class="pie-tabla"></div>
 </main>
 
+<script src="/js/comun.js"></script>
 <script src="/js/encabezado.js"></script>
-<script>
-    const tablaHistorial = document.getElementById("tablaHistorial");
-    let nombreEquipo = id => `#${id}`;
-    const fechaCorta = valor => valor ? new Date(valor).toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" }) : "—";
-
-    async function mensajeError(respuesta) {
-        const texto = await respuesta.text();
-        if (texto) {
-            try {
-                const detalle = JSON.parse(texto);
-                return detalle.detail || detalle.message || detalle.error || texto;
-            } catch {
-                return texto;
-            }
-        }
-        return `Error HTTP ${respuesta.status}`;
-    }
-
-    function agregarCelda(fila, valor) {
-        const celda = document.createElement("td");
-        celda.textContent = valor ?? "—";
-        fila.appendChild(celda);
-        return celda;
-    }
-
-    async function cargarHistorial() {
-        try {
-            const respuesta = await fetchConSesion("/api/prestamos/mios");
-            if (!respuesta.ok) {
-                throw new Error(await mensajeError(respuesta));
-            }
-
-            const prestamos = await respuesta.json();
-            nombreEquipo = await cargarNombresEquipos();
-            const aviso = avisoIncidencias(prestamos, nombreEquipo);
-            document.getElementById("alertaIncidencias").replaceChildren(...(aviso ? [aviso] : []));
-            paginador.mostrar([...prestamos].sort((a, b) => b.id - a.id));
-        } catch (error) {
-            const aviso = document.getElementById("errorHistorial");
-            aviso.textContent = "No se pudo cargar el historial: " + error.message;
-            aviso.hidden = false;
-        }
-    }
-
-    // Dibuja solo las filas de la página actual (10 por página).
-    function dibujarHistorial(pagina) {
-        tablaHistorial.replaceChildren();
-
-        if (pagina.length === 0) {
-            const fila = document.createElement("tr");
-            const celda = document.createElement("td");
-            celda.colSpan = 6;
-            celda.className = "text-center text-body-secondary";
-            celda.textContent = "No tienes solicitudes.";
-            fila.appendChild(celda);
-            tablaHistorial.appendChild(fila);
-            return;
-        }
-
-        pagina.forEach((prestamo) => {
-                const fila = document.createElement("tr");
-                agregarCelda(fila, prestamo.id);
-                agregarCelda(fila, nombreEquipo(prestamo.equipoId));
-                agregarCelda(fila, "").replaceChildren(etiquetaEstadoPrestamo(prestamo));
-                agregarCelda(fila, fechaCorta(prestamo.fechaSolicitud));
-                const limiteCelda = agregarCelda(fila, textoLimite(prestamo));
-                if (estaVencido(prestamo)) limiteCelda.className = "text-danger fw-semibold";
-                agregarCelda(fila, "").replaceChildren(observacionesPrestamo(prestamo));
-                tablaHistorial.appendChild(fila);
-        });
-    }
-
-    const paginador = crearPaginador(document.getElementById("paginador"), dibujarHistorial);
-
-    sesionActual.then(usuario => {
-        if (usuario) cargarHistorial();
-    });
-</script>
+<script src="/js/mis-solicitudes.js"></script>
 </body>
 </html>

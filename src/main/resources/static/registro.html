@@ -16,7 +16,7 @@
             <h1 class="h4 mb-1 text-center">Registrar nuevo usuario</h1>
             <p class="text-body-secondary mb-3 text-center">Crea tu cuenta para solicitar equipos tecnológicos</p>
             <div id="mensaje" class="alert alert-danger" role="alert" hidden></div>
-            <form id="registroForm" onsubmit="registrarUsuario(event)" novalidate>
+            <form id="registroForm" novalidate>
                 <div class="mb-3">
                     <label for="nombre" class="form-label">Nombre completo</label>
                     <input id="nombre" name="nombre" class="form-control" maxlength="50" autocomplete="name" required>
@@ -35,90 +35,13 @@
                     <label for="confirmarPassword" class="form-label">Confirmar contraseña</label>
                     <input id="confirmarPassword" name="confirmarPassword" type="password" class="form-control" minlength="8" autocomplete="new-password" required>
                 </div>
-                <button id="registrar" type="button" class="btn btn-primary w-100" onclick="registrarUsuario()">Registrarse</button>
+                <button id="registrar" type="submit" class="btn btn-primary w-100">Registrarse</button>
             </form>
             <hr class="my-3">
             <a href="/login.html" class="btn btn-outline-secondary w-100">Volver al inicio de sesión</a>
         </div>
     </div>
 </main>
-<script>
-'use strict';
-
-// Si ya hay una sesión activa, ir directo al inicio.
-fetch('/api/auth/me', { credentials: 'same-origin' })
-    .then(r => { if (r.ok) window.location.replace('/'); })
-    .catch(() => {});
-
-function mostrarError(texto) {
-    const mensaje = document.getElementById('mensaje');
-    mensaje.textContent = texto;
-    mensaje.hidden = false;
-}
-
-// Valida los datos, pide el token CSRF y crea la cuenta USUARIO en POST /api/auth/registro.
-async function registrarUsuario(evento) {
-    if (evento) evento.preventDefault();
-
-    const nombre = document.getElementById('nombre').value.trim();
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value;
-    const confirmarPassword = document.getElementById('confirmarPassword').value;
-    const boton = document.getElementById('registrar');
-    document.getElementById('mensaje').hidden = true;
-
-    if (!nombre || !username || !password || !confirmarPassword) {
-        mostrarError('Todos los campos son obligatorios.');
-        return;
-    }
-    if (username.includes(' ')) {
-        mostrarError('El nombre de usuario no debe contener espacios.');
-        return;
-    }
-    if (password.length < 8) {
-        mostrarError('La contraseña debe tener al menos 8 caracteres.');
-        return;
-    }
-    if (new TextEncoder().encode(password).length > 72) {
-        mostrarError('La contraseña no puede superar 72 bytes en UTF-8.');
-        return;
-    }
-    if (password !== confirmarPassword) {
-        mostrarError('Las contraseñas no coinciden.');
-        return;
-    }
-
-    boton.disabled = true;
-    try {
-        const csrfRespuesta = await fetch('/api/auth/csrf', { credentials: 'same-origin' });
-        if (!csrfRespuesta.ok) {
-            throw new Error('No se pudo preparar la solicitud.');
-        }
-        const csrf = await csrfRespuesta.json();
-
-        const respuesta = await fetch('/api/auth/registro', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Content-Type': 'application/json',
-                [csrf.headerName]: csrf.token
-            },
-            body: JSON.stringify({ nombre, username, password })
-        });
-
-        if (respuesta.ok) {
-            window.location.replace('/login.html?registrado=1');
-            return;
-        }
-
-        const datos = await respuesta.json().catch(() => null);
-        mostrarError((datos && datos.error) ? datos.error : 'No se pudo registrar el usuario.');
-    } catch (error) {
-        mostrarError('Error de conexión. Inténtalo de nuevo.');
-    } finally {
-        boton.disabled = false;
-    }
-}
-</script>
+<script src="/js/registro.js"></script>
 </body>
 </html>

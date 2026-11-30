@@ -24,8 +24,10 @@ public class DatosIniciales implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        // Cuentas de demostración creadas al arrancar: cambiar aquí usuario o clave inicial si se necesita.
         crearSiNoExiste("admin", "Administrador", "admin123", Rol.ADMIN);
         crearSiNoExiste("usuario", "Usuario Demo", "usuario123", Rol.USUARIO);
+        // Asigna código de respaldo (EQUIPO-nnn) a equipos antiguos que aún no tengan código.
         completarCodigosEquipos();
     }
 

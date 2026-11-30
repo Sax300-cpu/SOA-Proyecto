@@ -22,6 +22,7 @@
     </div>
     <div id="mensaje" role="status" aria-live="polite" hidden></div>
 
+    <!-- Barra de búsqueda, filtros (disponibles / desactivados) y tabla del catálogo -->
     <section aria-labelledby="tituloListado">
         <form id="busqueda" class="barra-filtros d-flex flex-wrap align-items-center gap-3 mb-3" role="search" aria-label="Buscar y filtrar equipos">
             <label for="textoBusqueda" class="visually-hidden">Código, nombre o descripción del equipo</label>
@@ -69,6 +70,7 @@
         <div id="paginador" class="pie-tabla"></div>
     </section>
 
+    <!-- Modal de alta/edición (ADMIN): #grupoPrefijo solo se muestra al registrar un equipo nuevo -->
     <dialog id="modalEquipo" class="modal-dialogo" aria-labelledby="tituloFormulario">
         <form id="formEquipo" novalidate>
             <h2 id="tituloFormulario" class="h4 mb-3">Registrar equipo</h2>
@@ -94,6 +96,7 @@
         </form>
     </dialog>
 
+    <!-- Modal de confirmación para baja lógica (ADMIN) -->
     <dialog id="modalDesactivar" class="modal-dialogo" aria-labelledby="tituloDesactivar">
         <form id="formDesactivar">
             <h2 id="tituloDesactivar" class="h4">Desactivar equipo</h2>
@@ -107,6 +110,7 @@
         </form>
     </dialog>
 
+    <!-- Modal de confirmación para solicitar préstamo (USUARIO) -->
     <dialog id="solicitar" class="modal-dialogo" aria-labelledby="tituloSolicitud">
         <form id="formSolicitar">
             <h2 id="tituloSolicitud" class="h4">Confirmar solicitud</h2>
@@ -121,6 +125,7 @@
         </form>
     </dialog>
 </main>
+<script src="/js/comun.js"></script>
 <script src="/js/encabezado.js"></script>
 <script src="/js/equipos.js"></script>
 </body>
